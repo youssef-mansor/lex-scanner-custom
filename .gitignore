@@ -1,0 +1,13 @@
+# Generated C code
+lex.yy.c
+
+# Compiled executable
+scanner
+scanner.exe
+
+# Build artifacts
+*.o
+
+# OS metadata
+.DS_Store
+Thumbs.db
