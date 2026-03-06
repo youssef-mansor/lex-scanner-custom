@@ -1,0 +1,2 @@
+/* This comment starts but never ends.
+   The scanner must signal an error at EOF.
