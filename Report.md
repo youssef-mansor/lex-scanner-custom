@@ -37,6 +37,7 @@
     ├── 09_operator_precedence.txt
     ├── 10_dense_syntax.txt
     └── 11_id_edge_cases.txt
+    └── 12_invalid_symbol_sequences.txt
 
 ```
 
@@ -55,3 +56,4 @@
 | **09_operator_precedence.txt** | `Line 1: <LE, "<="> <LT, "<">; Line 2: <EQ, "=="> <ASSIGN, "=">` |
 | **10_dense_syntax.txt** | `Successfully partitioned: count=count+1; if(x<=10)return;` |
 | **11_id_edge_cases.txt** | `<ID, "alpha.omega">; <ID, "beta#test">; <ID, "gamma_value">; <ID, "delta$price">` |
+| **12_invalid_symbol_sequences.txt** | `Error: Signal a wrong identifier for sequences like "a##b", "var_#data", and "id..test"` |

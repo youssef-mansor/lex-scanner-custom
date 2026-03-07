@@ -1,3 +1,19 @@
+/******************************************************************************
+ * File: scanner.l
+ * Description: Lexical analyzer for the C- language.
+ * * Grammar Source: 
+ * Kenneth Louden, Compiler Construction: Principles and Practice, 
+ * PWS Publishing Company, 1997. (Appendix A.1)
+ * * Lexical Conventions:
+ * ID  = letter (letter | digit)* (([.#$_])? (letter | digit)+)?
+ * NUM = (digit+ | digit+ "." digit*) (((E|e) (+|-)? digit+))?
+ * * Error Handling:
+ * 1. Unclosed comments at EOF.
+ * 2. Characters not in the language alphabet.
+ * 3. Malformed identifiers (e.g., a# followed by non-alnum).
+ * 4. Malformed numbers (e.g., 23e+ followed by non-digit).
+ *****************************************************************************/
+
 %{
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,10 +35,13 @@ void print_error(const char* message, const char* lexeme) {
 DIGIT       [0-9]
 LETTER      [a-zA-Z]
 ALNUM       [a-zA-Z0-9]
+SYMBOL      [\.#\$_]
 
 /* ID = letter (letter | digit)* (([.#$_])? (letter | digit)+)? */
-ID          {LETTER}{ALNUM}*([.#$_]{ALNUM}+)?
-ERR_ID      {LETTER}{ALNUM}*[.#$_]
+ID          {LETTER}{ALNUM}*({SYMBOL}{ALNUM}+)?
+
+/* Error 3 Fix: Catch ID prefix followed by symbols in wrong places */
+ERR_ID      {LETTER}{ALNUM}*{SYMBOL}+({SYMBOL}|{ALNUM})*
 
 /* NUM = (digit+ | digit+ "." digit*) ((E|e) (+|-)? digit+)? */
 NUM_BASE    ({DIGIT}+|{DIGIT}+"."{DIGIT}*)
