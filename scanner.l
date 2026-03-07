@@ -37,10 +37,16 @@ LETTER      [a-zA-Z]
 ALNUM       [a-zA-Z0-9]
 SYMBOL      [\.#\$_]
 
-/* ID = letter (letter | digit)* (([.#$_])? (letter | digit)+)? */
+/* ID = letter (letter | digit)* (([.#$_])? (letter | digit)+)?          */
+/* A valid ID allows at most ONE symbol character followed by one or more  */
+/* alphanumerics. E.g., "file.name", "user#data" are valid.               */
 ID          {LETTER}{ALNUM}*({SYMBOL}{ALNUM}+)?
 
-/* Error 3 Fix: Catch ID prefix followed by symbols in wrong places */
+/* ERR_ID matches anything that starts like a valid ID prefix but then has  */
+/* one or more consecutive/trailing symbol characters (making it invalid).  */
+/* Examples caught: "a#", "var.", "a##b", "id..test", "user$$123".         */
+/* Rule ordering: {ID} is listed first in the rules section so Flex's      */
+/* longest-match will prefer a valid ID over ERR_ID when both could match.  */
 ERR_ID      {LETTER}{ALNUM}*{SYMBOL}+({SYMBOL}|{ALNUM})*
 
 /* NUM = (digit+ | digit+ "." digit*) ((E|e) (+|-)? digit+)? */
@@ -50,6 +56,21 @@ ERR_NUM     {NUM_BASE}[Ee][+-]?
 
 %x COMMENT
 
+/*
+ * Rule Ordering Strategy (critical for correct Flex behaviour):
+ * 1. Whitespace/newlines are consumed silently first.
+ * 2. "COMMENT" is an exclusive start condition. Flex's default EOF action
+ *    would silently stop inside an open comment, so an explicit <<EOF>> rule
+ *    inside <COMMENT> lets us emit a meaningful error before terminating.
+ * 3. Keywords appear BEFORE the generic {ID} rule. Flex resolves ties
+ *    between two rules matching the same text by choosing the earlier one,
+ *    so "if" is emitted as IF rather than ID.
+ * 4. Multi-character operators (<=, >=, ==, !=) appear BEFORE their
+ *    single-character prefixes (<, >, =) so "<=" is never split into LT+ASSIGN.
+ * 5. {ID} appears before {ERR_ID}: a fully valid identifier wins the
+ *    tie-break; {ERR_ID} only fires when the string fails the {ID} pattern.
+ * 6. The catch-all "." is last, matching any character outside the C- alphabet.
+ */
 %%
 [ \t]+      { col_num += yyleng; }
 \n          { line_num++; col_num = 1; }
