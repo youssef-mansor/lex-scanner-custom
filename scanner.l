@@ -1,5 +1,7 @@
 %{
 #include <stdio.h>
+#include <stdlib.h>
+
 int line_num = 1;
 int col_num = 1;
 
@@ -20,13 +22,11 @@ ALNUM       [a-zA-Z0-9]
 
 /* ID = letter (letter | digit)* (([.#$_])? (letter | digit)+)? */
 ID          {LETTER}{ALNUM}*([.#$_]{ALNUM}+)?
-/* Error 3: Letter/digits followed by symbol with no alphanumeric trailing */
 ERR_ID      {LETTER}{ALNUM}*[.#$_]
 
 /* NUM = (digit+ | digit+ "." digit*) ((E|e) (+|-)? digit+)? */
 NUM_BASE    ({DIGIT}+|{DIGIT}+"."{DIGIT}*)
 NUM         {NUM_BASE}([Ee][+-]?{DIGIT}+)?
-/* Error 4: Number and exponent sign with no digits trailing */
 ERR_NUM     {NUM_BASE}[Ee][+-]?
 
 %x COMMENT
@@ -43,6 +43,33 @@ ERR_NUM     {NUM_BASE}[Ee][+-]?
     <<EOF>> { print_error("End of file reached inside comment", ""); yyterminate(); }
 }
 
+"else"      { print_token("ELSE", yytext); col_num += yyleng; }
+"if"        { print_token("IF", yytext); col_num += yyleng; }
+"int"       { print_token("INT", yytext); col_num += yyleng; }
+"return"    { print_token("RETURN", yytext); col_num += yyleng; }
+"void"      { print_token("VOID", yytext); col_num += yyleng; }
+"while"     { print_token("WHILE", yytext); col_num += yyleng; }
+
+"+"         { print_token("PLUS", yytext); col_num += yyleng; }
+"-"         { print_token("MINUS", yytext); col_num += yyleng; }
+"*"         { print_token("MULT", yytext); col_num += yyleng; }
+"/"         { print_token("DIV", yytext); col_num += yyleng; }
+"<="        { print_token("LE", yytext); col_num += yyleng; }
+"<"         { print_token("LT", yytext); col_num += yyleng; }
+">="        { print_token("GE", yytext); col_num += yyleng; }
+">"         { print_token("GT", yytext); col_num += yyleng; }
+"=="        { print_token("EQ", yytext); col_num += yyleng; }
+"!="        { print_token("NE", yytext); col_num += yyleng; }
+"="         { print_token("ASSIGN", yytext); col_num += yyleng; }
+";"         { print_token("SEMI", yytext); col_num += yyleng; }
+","         { print_token("COMMA", yytext); col_num += yyleng; }
+"("         { print_token("LPAREN", yytext); col_num += yyleng; }
+")"         { print_token("RPAREN", yytext); col_num += yyleng; }
+"["         { print_token("LBRACKET", yytext); col_num += yyleng; }
+"]"         { print_token("RBRACKET", yytext); col_num += yyleng; }
+"{"         { print_token("LBRACE", yytext); col_num += yyleng; }
+"}"         { print_token("RBRACE", yytext); col_num += yyleng; }
+
 {ID}        { print_token("ID", yytext); col_num += yyleng; }
 {ERR_ID}    { print_error("Signal a wrong identifier", yytext); col_num += yyleng; }
 
@@ -50,7 +77,6 @@ ERR_NUM     {NUM_BASE}[Ee][+-]?
 {ERR_NUM}   { print_error("Signal a wrong number", yytext); col_num += yyleng; }
 
 .           { print_error("Character not in alphabet", yytext); col_num++; }
-
 %%
 
 int main() {
