@@ -83,3 +83,44 @@ The language alphabet consists of ASCII letters, digits, the symbols `.`, `#`, `
 | **10_dense_syntax.txt** | `<ID, "count">` · `<ASSIGN, "=">` · `<ID, "count">` · `<PLUS, "+">` · `<NUM, "1">` · `<SEMI, ";">` · `<IF, "if">` · `<LPAREN, "(">` · `<ID, "x">` · `<LE, "<=">` · `<NUM, "10">` · `<RPAREN, ")">` · `<RETURN, "return">` · `<SEMI, ";">` |
 | **11_id_edge_cases.txt** | `Line 1, Col 1: <ID, "alpha.omega">` · `Line 2, Col 1: <ID, "beta#test">` · `Line 3, Col 1: <ID, "gamma_value">` · `Line 4, Col 1: <ID, "delta$price">` |
 | **12_invalid_symbol_sequences.txt** | `Error at line 1, col 1: Signal a wrong identifier "a##b"` · `Error at line 2, col 1: Signal a wrong identifier "var_#data"` · `Error at line 3, col 1: Signal a wrong identifier "id..test"` · `Error at line 4, col 1: Signal a wrong identifier "user$$123"` · `Error at line 5, col 1: Signal a wrong identifier "a#"` |
+
+## 5. Assignment 2 Extension: Recursive-Descent Parser
+
+The project is extended with a hand-written recursive-descent parser that uses a parser-specific Flex scanner.
+
+### 5.1 Parser Components
+
+- `parser_tokens.h`: token enum and shared token metadata.
+- `parser_scanner.l`: scanner that returns token codes (instead of printing token lines).
+- `parser.c`: one parsing function per nonterminal with single-token lookahead.
+
+### 5.2 Grammar Handling
+
+Left-recursive productions are implemented in iterative form to make them LL-friendly:
+
+- `additive-expression` and `term` are parsed as loop chains for left-associative operators.
+- `statement-list` is parsed as `statement (';' statement)* | empty`.
+- `declaration-list` is parsed as one-or-more declarations.
+
+Operator precedence is preserved by parse order:
+
+1. `factor`
+2. `term` (`*`, `/`)
+3. `additive-expression` (`+`, `-`)
+4. `expression` optional relational operator
+
+### 5.3 Syntax Error Output
+
+On first syntax error, parsing terminates and reports:
+
+- line number
+- the lookahead token encountered
+- expected token(s)
+
+Example format:
+
+`Syntax error at line 3: found SEMI ";", expected RPAREN`
+
+When no syntax errors are found, output is:
+
+`Parsing completed successfully.`

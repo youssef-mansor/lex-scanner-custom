@@ -1,0 +1,6 @@
+Program Demo {
+int x;
+float arr[10];
+x=5;
+while (x<10) { x=x+1 }
+}

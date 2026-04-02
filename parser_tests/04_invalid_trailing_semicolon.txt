@@ -1,0 +1,4 @@
+Program Bad2 {
+int x;
+x=1;
+}

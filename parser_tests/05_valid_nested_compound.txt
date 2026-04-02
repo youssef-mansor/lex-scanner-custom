@@ -1,0 +1,5 @@
+Program Nested {
+int x;
+x=0;
+while (x<3) { if (x==1) { x=x+1 } else { x=x+2 } }
+}

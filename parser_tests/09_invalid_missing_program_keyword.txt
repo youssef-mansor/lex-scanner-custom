@@ -1,0 +1,4 @@
+ProgramX Bad {
+int x;
+x=1
+}
