@@ -11,3 +11,7 @@ scanner.exe
 # OS metadata
 .DS_Store
 Thumbs.db
+
+#
+parser
+parser_lex.yy.c
