@@ -1,49 +1,103 @@
-# Variables
-CC = gcc
-LEX = flex
-TARGET = scanner
-LEX_OUT = lex.yy.c
-PARSER_TARGET = parser
-PARSER_LEX_OUT = parser_lex.yy.c
+# Main Makefile for C- Compiler Project
+# ======================================
+# This Makefile orchestrates building various components of the C- compiler project.
+#
+# Targets:
+#   make parser       - Build the YACC-based parser
+#   make test-parser  - Run parser tests
+#   make clean        - Clean all generated files
+#   make help         - Show this help message
+#
+# YACC Parser (New - Primary deliverable):
+#   Uses Bison/YACC with natural left-recursive grammar
+#
+# Note: The old recursive-descent parser is archived in old-parser/
 
-# Default build
-all: $(TARGET)
+.PHONY: parser test-parser clean help all scanner
 
-all-parser: $(PARSER_TARGET)
+PARSER_DIR = parser-yacc
 
-$(TARGET): $(LEX_OUT)
-	$(CC) $(LEX_OUT) -o $(TARGET)
+# Default target - build the YACC parser
+all: parser
 
-$(LEX_OUT): scanner.l
-	$(LEX) scanner.l
+# ============================================
+# YACC Parser Targets (New Implementation)
+# ============================================
 
-$(PARSER_TARGET): parser.c $(PARSER_LEX_OUT) parser_tokens.h
-	$(CC) parser.c $(PARSER_LEX_OUT) -o $(PARSER_TARGET)
+# Build YACC parser
+parser:
+	@echo "Building YACC-based C- Parser..."
+	@$(MAKE) -C $(PARSER_DIR)
+	@echo "✓ Parser build complete"
+	@echo "  Executable: $(PARSER_DIR)/parser-yacc"
+	@echo "  Usage: ./$(PARSER_DIR)/parser-yacc <input_file>"
 
-$(PARSER_LEX_OUT): parser_scanner.l parser_tokens.h
-	$(LEX) -o $(PARSER_LEX_OUT) parser_scanner.l
+# Run parser test suite
+test-parser: parser
+	@echo ""
+	@echo "Running YACC Parser Test Suite..."
+	@echo "=================================="
+	@$(MAKE) -C $(PARSER_DIR) test
 
-# Test Automation
-test: $(TARGET)
-	@mkdir -p tests
-	@echo "Starting Lexical Analysis Test Suite..."
-	@for file in tests/*.txt; do \
-		echo "--- Running: $$file ---"; \
-		./$(TARGET) < $$file; \
-		echo "---------------------------"; \
-		echo ""; \
-	done
-
-test-parser: $(PARSER_TARGET)
-	@mkdir -p parser_tests
-	@echo "Starting Recursive-Descent Parser Test Suite..."
-	@for file in parser_tests/*.txt; do \
-		echo "--- Running: $$file ---"; \
-		./$(PARSER_TARGET) $$file; \
-		echo "---------------------------"; \
-		echo ""; \
-	done
-
+# ============================================
 # Cleanup
+# ============================================
+
+# Clean all generated files
 clean:
-	rm -f $(TARGET) $(LEX_OUT) $(PARSER_TARGET) $(PARSER_LEX_OUT)
+	@echo "Cleaning generated files..."
+	@$(MAKE) -C $(PARSER_DIR) clean
+	@rm -f scanner parser
+	@echo "✓ Cleanup complete"
+
+# ============================================
+# Information Targets
+# ============================================
+
+# Display help
+help:
+	@echo "C- Compiler Project - Main Makefile"
+	@echo "====================================="
+	@echo ""
+	@echo "Primary targets (YACC parser - recommended):"
+	@echo "  make parser       - Build the YACC-based parser"
+	@echo "  make test-parser  - Run comprehensive parser test suite"
+	@echo "  make clean        - Remove all generated files"
+	@echo ""
+	@echo "Quick start:"
+	@echo "  1. make parser           # Build the parser"
+	@echo "  2. make test-parser      # Test with all test cases"
+	@echo "  3. ./parser-yacc/parser-yacc <input-file>  # Parse a file"
+	@echo ""
+	@echo "Additional targets:"
+	@echo "  make help         - Show this help message"
+	@echo "  make info         - Show project structure"
+	@echo ""
+
+# Show project structure and status
+info:
+	@echo ""
+	@echo "C- Language Parser Project Structure"
+	@echo "====================================="
+	@echo ""
+	@echo "Directories:"
+	@echo "  parser-yacc/    - YACC parser implementation (MAIN DELIVERABLE)"
+	@echo "  old-parser/     - Archive: Original recursive descent parser"
+	@echo "  lexer/          - Standalone lexical analyzer"
+	@echo "  parser_tests/   - Test suite (10 test files)"
+	@echo "  reports/        - Technical documentation"
+	@echo ""
+	@echo "Key files:"
+	@echo "  parser-yacc/parser.y      - YACC grammar specification"
+	@echo "  parser-yacc/scanner.l     - Flex lexical analyzer"
+	@echo "  parser-yacc/Makefile      - Build script for parser"
+	@echo "  reports/PARSER_REPORT.md  - Comprehensive technical report"
+	@echo ""
+	@echo "Current build status:"
+	@if [ -f "$(PARSER_DIR)/parser-yacc" ]; then \
+		echo "  ✓ Parser executable exists: $(PARSER_DIR)/parser-yacc"; \
+		ls -lh $(PARSER_DIR)/parser-yacc | awk '{print "    Size: " $$5 ", Built: " $$6" "$$7" "$$8}'; \
+	else \
+		echo "  ✗ Parser not built. Run: make parser"; \
+	fi
+	@echo ""
