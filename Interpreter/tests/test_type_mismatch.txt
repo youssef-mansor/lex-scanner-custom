@@ -1,0 +1,6 @@
+program type_test {
+    int x;
+    float y;
+    x = y;
+    y = x
+}

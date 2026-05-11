@@ -1,0 +1,4 @@
+program error_test {
+    int x;
+    y = 5;
+}

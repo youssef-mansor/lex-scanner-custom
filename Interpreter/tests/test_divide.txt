@@ -1,0 +1,9 @@
+program div_test {
+    int x;
+    int y;
+    int z;
+    x = 20;
+    y = 4;
+    z = x / y;
+    write z
+}

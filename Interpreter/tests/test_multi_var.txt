@@ -1,0 +1,11 @@
+program multi_var {
+    int a;
+    int b;
+    int c;
+    int d;
+    a = 5;
+    b = 10;
+    c = a + b;
+    d = c * 2;
+    write d
+}

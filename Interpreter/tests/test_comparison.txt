@@ -1,0 +1,9 @@
+program comparison_test {
+    int x;
+    int y;
+    int result;
+    x = 15;
+    y = 10;
+    result = x > y;
+    write result
+}
